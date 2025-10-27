@@ -1,0 +1,15 @@
+FROM amazoncorretto:11.0.28
+
+RUN mkdir -p /jmx
+COPY jmx_prometheus_javaagent.jar /jmx/jmx_prometheus_javaagent.jar
+COPY jmx-config.yml /jmx/config.yml
+
+WORKDIR /app
+COPY App.java /app/App.java
+RUN javac App.java
+
+# Amazon Corretto 11.0.28 - Baseline without JEP 346
+# Demonstrates committed memory growth without aggressive uncommitment
+
+CMD ["java", "-Xms1g", "-Xmx2g", "-XX:+UseG1GC", "-javaagent:/jmx/jmx_prometheus_javaagent.jar=9101:/jmx/config.yml", "App"]
+

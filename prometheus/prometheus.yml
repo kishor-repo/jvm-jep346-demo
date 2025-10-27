@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'corretto-11'
+    metrics_path: /
+    static_configs:
+      - targets: ['app-corretto11:9101']
+        labels:
+          name: 'corretto_11_baseline'
+          java_version: '11.0.28'
+          implementation: 'Amazon Corretto'
+          jep_346: 'disabled'
+          gc_algorithm: 'G1GC'
+
+  - job_name: 'corretto-17'
+    metrics_path: /
+    static_configs:
+      - targets: ['app-corretto17:9102']
+        labels:
+          name: 'corretto_17_jep346'
+          java_version: '17'
+          implementation: 'Amazon Corretto'
+          jep_346: 'enabled'
+          gc_algorithm: 'G1GC'

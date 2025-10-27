@@ -1,0 +1,14 @@
+FROM amazoncorretto:17
+
+RUN mkdir -p /jmx
+COPY jmx_prometheus_javaagent.jar /jmx/jmx_prometheus_javaagent.jar
+COPY jmx-config.yml /jmx/config.yml
+
+WORKDIR /app
+COPY App.java /app/App.java
+RUN javac App.java
+
+# Amazon Corretto 17 - With JEP 346 implementation
+# Demonstrates aggressive uncommitment of unused heap memory
+
+CMD ["java", "-Xms1g", "-Xmx2g", "-XX:+UseG1GC", "-javaagent:/jmx/jmx_prometheus_javaagent.jar=9102:/jmx/config.yml", "App"]

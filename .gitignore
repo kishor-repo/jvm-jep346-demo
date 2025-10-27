@@ -1,0 +1,9 @@
+# JMX Prometheus Java Agent (downloaded by setup.sh)
+app/jmx_prometheus_javaagent.jar
+
+# Docker/Podman
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

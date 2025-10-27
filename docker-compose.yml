@@ -1,0 +1,62 @@
+version: "3.9"
+
+networks:
+  jvm-memory-network:
+    driver: bridge
+
+services:
+  # Amazon Corretto 11 - No JEP 346 (baseline)
+  app-corretto11:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.old
+    container_name: corretto-11-baseline
+    ports:
+      - "9101:9101"
+    networks:
+      - jvm-memory-network
+    restart: unless-stopped
+
+  # Amazon Corretto 17 - With JEP 346 implementation
+  app-corretto17:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.new
+    container_name: corretto-17-jep346
+    ports:
+      - "9102:9102"
+    networks:
+      - jvm-memory-network
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: jvm-prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - jvm-memory-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: jvm-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - jvm-memory-network
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:
